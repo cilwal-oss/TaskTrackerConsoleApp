@@ -16,7 +16,7 @@ namespace TaskTracker.Utilities
 
         public void Log(string message)
         {
-            string line = message + Environment.NewLine;
+            string line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}{Environment.NewLine}";
 
             try
             {
