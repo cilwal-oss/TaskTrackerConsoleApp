@@ -18,7 +18,14 @@ namespace TaskTracker.Repositories
 
         public List<Task> Load()
         {
-            throw new NotImplementedException();
+            // No file yet (first run) means there are no tasks.
+            if (!File.Exists(filePath))
+            {
+                return new List<Task>();
+            }
+
+            string json = File.ReadAllText(filePath);
+            return JsonSerializer.Deserialize<List<Task>>(json) ?? new List<Task>();
         }
 
         public void Save(List<Task> tasks)
