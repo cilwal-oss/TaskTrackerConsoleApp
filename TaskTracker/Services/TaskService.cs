@@ -68,5 +68,31 @@ namespace TaskTracker.Services
 
             return false;
         }
+
+        /// <summary>
+        /// Finds tasks whose title or assignee contains the keyword, ignoring case.
+        /// </summary>
+        public List<Task> Search(string keyword)
+        {
+            var matches = new List<Task>();
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                return matches;
+            }
+
+            string text = keyword.Trim();
+
+            // Linear search: check every task once.
+            foreach (Task task in repository.Load())
+            {
+                if (task.Title.Contains(text, StringComparison.OrdinalIgnoreCase)
+                    || task.Assignee.Contains(text, StringComparison.OrdinalIgnoreCase))
+                {
+                    matches.Add(task);
+                }
+            }
+
+            return matches;
+        }
     }
 }
