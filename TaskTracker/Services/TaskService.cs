@@ -16,5 +16,32 @@ namespace TaskTracker.Services
             this.repository = repository;
             this.logger = logger;
         }
+
+        /// <summary>
+        /// Creates a task with the next free Id and saves it.
+        /// </summary>
+        public Task AddTask(string title, DateTime dueDate, string assignee, Priority priority)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(title);
+            ArgumentException.ThrowIfNullOrWhiteSpace(assignee);
+            if (dueDate == default)
+            {
+                throw new ArgumentException("A due date is required.", nameof(dueDate));
+            }
+            if (!Enum.IsDefined(priority))
+            {
+                throw new ArgumentOutOfRangeException(nameof(priority));
+            }
+
+            List<Task> tasks = repository.Load();
+
+            // One above the highest Id, so two tasks never share one.
+            int id = tasks.Count == 0 ? 1 : tasks.Max(t => t.Id) + 1;
+
+            var task = new Task(id, title.Trim(), dueDate, assignee.Trim(), priority);
+            tasks.Add(task);
+            repository.Save(tasks);
+            return task;
+        }
     }
 }
