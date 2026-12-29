@@ -43,5 +43,30 @@ namespace TaskTracker.Services
             repository.Save(tasks);
             return task;
         }
+
+        /// <summary>
+        /// Changes a task's status. Returns false if no task has that Id.
+        /// </summary>
+        public bool UpdateStatus(int id, TaskStatus status)
+        {
+            if (!Enum.IsDefined(status))
+            {
+                throw new ArgumentOutOfRangeException(nameof(status));
+            }
+
+            List<Task> tasks = repository.Load();
+
+            foreach (Task task in tasks)
+            {
+                if (task.Id == id)
+                {
+                    task.Status = status;
+                    repository.Save(tasks);
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }
