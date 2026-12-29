@@ -41,6 +41,7 @@ namespace TaskTracker.Services
             var task = new Task(id, title.Trim(), dueDate, assignee.Trim(), priority);
             tasks.Add(task);
             repository.Save(tasks);
+            logger.Log($"Added task {task.Id}: {task.Title}");
             return task;
         }
 
@@ -62,10 +63,12 @@ namespace TaskTracker.Services
                 {
                     task.Status = status;
                     repository.Save(tasks);
+                    logger.Log($"Task {id} status changed to {status}");
                     return true;
                 }
             }
 
+            logger.Log($"Status update failed: no task with Id {id}");
             return false;
         }
 
@@ -92,6 +95,7 @@ namespace TaskTracker.Services
                 }
             }
 
+            logger.Log($"Searched for '{text}': {matches.Count} found");
             return matches;
         }
     }
