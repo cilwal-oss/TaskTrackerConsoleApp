@@ -125,5 +125,15 @@ namespace TaskTracker.Services
             logger.Log($"Sorted {tasks.Count} tasks by priority");
             return tasks;
         }
+
+        /// <summary>
+        /// Returns all tasks, earliest due date first.
+        /// </summary>
+        public List<Task> SortByDueDate()
+        {
+            List<Task> tasks = repository.Load().OrderBy(t => t.DueDate).ToList();
+            logger.Log($"Sorted {tasks.Count} tasks by due date");
+            return tasks;
+        }
     }
 }
