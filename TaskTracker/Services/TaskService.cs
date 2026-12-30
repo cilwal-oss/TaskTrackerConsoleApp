@@ -177,5 +177,41 @@ namespace TaskTracker.Services
 
             return upcoming;
         }
+
+        /// <summary>
+        /// Writes the overdue and upcoming tasks to a text file.
+        /// </summary>
+        public void ExportReport(string filePath)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+            var lines = new List<string> { $"Task report, {DateTime.Now:yyyy-MM-dd HH:mm}" };
+            AddSection(lines, "Overdue", GetOverdue());
+            AddSection(lines, $"Upcoming (next {UpcomingDays} days)", GetUpcoming());
+
+            try
+            {
+                File.WriteAllLines(filePath, lines);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.Log($"Report export failed: {ex.Message}");
+                throw new InvalidOperationException($"Could not write the report to {filePath}.", ex);
+            }
+
+            logger.Log($"Exported report to {filePath}");
+        }
+
+        // Adds a heading and one line per task.
+        private static void AddSection(List<string> lines, string heading, List<Task> tasks)
+        {
+            lines.Add("");
+            lines.Add($"{heading}: {tasks.Count}");
+
+            foreach (Task task in tasks)
+            {
+                lines.Add($"  {task.DueDate:yyyy-MM-dd}  {task.Title} ({task.Assignee}, {task.Priority}, {task.Status})");
+            }
+        }
     }
 }
