@@ -135,5 +135,24 @@ namespace TaskTracker.Services
             logger.Log($"Sorted {tasks.Count} tasks by due date");
             return tasks;
         }
+
+        /// <summary>
+        /// Returns unfinished tasks whose due date has passed.
+        /// </summary>
+        public List<Task> GetOverdue()
+        {
+            var overdue = new List<Task>();
+
+            foreach (Task task in SortByDueDate())
+            {
+                // Compare dates only, so a task due today is not overdue yet.
+                if (task.Status != TaskStatus.Done && task.DueDate.Date < DateTime.Today)
+                {
+                    overdue.Add(task);
+                }
+            }
+
+            return overdue;
+        }
     }
 }
