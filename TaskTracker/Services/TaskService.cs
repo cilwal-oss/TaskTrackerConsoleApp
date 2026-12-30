@@ -98,5 +98,32 @@ namespace TaskTracker.Services
             logger.Log($"Searched for '{text}': {matches.Count} found");
             return matches;
         }
+
+        /// <summary>
+        /// Returns all tasks, highest priority first.
+        /// </summary>
+        public List<Task> SortByPriority()
+        {
+            List<Task> tasks = repository.Load();
+
+            // Insertion sort: the tasks before index i are already in order.
+            for (int i = 1; i < tasks.Count; i++)
+            {
+                Task current = tasks[i];
+                int j = i - 1;
+
+                // Move lower priorities one place right. Equal ones stay, so they keep their order.
+                while (j >= 0 && tasks[j].Priority < current.Priority)
+                {
+                    tasks[j + 1] = tasks[j];
+                    j--;
+                }
+
+                tasks[j + 1] = current;
+            }
+
+            logger.Log($"Sorted {tasks.Count} tasks by priority");
+            return tasks;
+        }
     }
 }
