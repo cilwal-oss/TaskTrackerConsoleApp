@@ -8,6 +8,8 @@ namespace TaskTracker.Services
     /// </summary>
     public class TaskService
     {
+        private const int UpcomingDays = 7;
+
         private readonly ITaskRepository repository;
         private readonly ILogger logger;
 
@@ -153,6 +155,27 @@ namespace TaskTracker.Services
             }
 
             return overdue;
+        }
+
+        /// <summary>
+        /// Returns unfinished tasks due from today up to UpcomingDays ahead.
+        /// </summary>
+        public List<Task> GetUpcoming()
+        {
+            var upcoming = new List<Task>();
+            DateTime lastDay = DateTime.Today.AddDays(UpcomingDays);
+
+            foreach (Task task in SortByDueDate())
+            {
+                if (task.Status != TaskStatus.Done
+                    && task.DueDate.Date >= DateTime.Today
+                    && task.DueDate.Date <= lastDay)
+                {
+                    upcoming.Add(task);
+                }
+            }
+
+            return upcoming;
         }
     }
 }
