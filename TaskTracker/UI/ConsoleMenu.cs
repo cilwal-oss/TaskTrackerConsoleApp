@@ -48,6 +48,13 @@ namespace TaskTracker.UI
             Console.WriteLine();
             Console.WriteLine("=== Task Tracker ===");
             Console.WriteLine("1. Add task");
+            Console.WriteLine("2. List by due date");
+            Console.WriteLine("3. List by priority");
+            Console.WriteLine("4. Update status");
+            Console.WriteLine("5. Search");
+            Console.WriteLine("6. Overdue tasks");
+            Console.WriteLine("7. Upcoming tasks");
+            Console.WriteLine("8. Export report");
             Console.WriteLine("0. Exit");
         }
 
@@ -57,6 +64,27 @@ namespace TaskTracker.UI
             {
                 case "1":
                     AddTask();
+                    break;
+                case "2":
+                    ShowTasks(service.SortByDueDate());
+                    break;
+                case "3":
+                    ShowTasks(service.SortByPriority());
+                    break;
+                case "4":
+                    UpdateStatus();
+                    break;
+                case "5":
+                    Search();
+                    break;
+                case "6":
+                    ShowTasks(service.GetOverdue());
+                    break;
+                case "7":
+                    ShowTasks(service.GetUpcoming());
+                    break;
+                case "8":
+                    ExportReport();
                     break;
                 default:
                     Console.WriteLine("Unknown option.");
@@ -73,6 +101,41 @@ namespace TaskTracker.UI
 
             Task task = service.AddTask(title, dueDate, assignee, priority);
             Console.WriteLine($"Added task {task.Id}.");
+        }
+
+        private void UpdateStatus()
+        {
+            int id = InputHelper.ReadId("Task Id: ");
+            TaskStatus status = InputHelper.ReadEnum<TaskStatus>("New status");
+
+            bool updated = service.UpdateStatus(id, status);
+            Console.WriteLine(updated ? "Status updated." : $"No task with Id {id}.");
+        }
+
+        private void Search()
+        {
+            string keyword = InputHelper.ReadText("Keyword: ");
+            ShowTasks(service.Search(keyword));
+        }
+
+        private void ExportReport()
+        {
+            service.ExportReport("report.txt");
+            Console.WriteLine($"Report saved to {Path.GetFullPath("report.txt")}");
+        }
+
+        private static void ShowTasks(List<Task> tasks)
+        {
+            if (tasks.Count == 0)
+            {
+                Console.WriteLine("No tasks found.");
+                return;
+            }
+
+            foreach (Task task in tasks)
+            {
+                Console.WriteLine($"{task.Id}. {task.Title} | {task.Assignee} | due {task.DueDate:yyyy-MM-dd} | {task.Priority} | {task.Status}");
+            }
         }
     }
 }
