@@ -1,3 +1,4 @@
+using TaskTracker.Models;
 using TaskTracker.Services;
 using TaskTracker.Utilities;
 
@@ -46,6 +47,7 @@ namespace TaskTracker.UI
         {
             Console.WriteLine();
             Console.WriteLine("=== Task Tracker ===");
+            Console.WriteLine("1. Add task");
             Console.WriteLine("0. Exit");
         }
 
@@ -53,10 +55,24 @@ namespace TaskTracker.UI
         {
             switch (choice)
             {
+                case "1":
+                    AddTask();
+                    break;
                 default:
                     Console.WriteLine("Unknown option.");
                     break;
             }
+        }
+
+        private void AddTask()
+        {
+            string title = InputHelper.ReadText("Title: ");
+            string assignee = InputHelper.ReadText("Assignee: ");
+            DateTime dueDate = InputHelper.ReadDate("Due date (yyyy-MM-dd): ");
+            Priority priority = InputHelper.ReadEnum<Priority>("Priority");
+
+            Task task = service.AddTask(title, dueDate, assignee, priority);
+            Console.WriteLine($"Added task {task.Id}.");
         }
     }
 }
