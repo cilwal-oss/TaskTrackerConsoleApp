@@ -55,5 +55,22 @@ namespace TaskTracker.Tests
             var match = Assert.Single(matches);
             Assert.Equal("Write report", match.Title);
         }
+
+        [Fact]
+        public void SortByPriority_KeepsOrderForEqualPriorities()
+        {
+            // Arrange
+            var repository = new FakeTaskRepository();
+            var logger = new FakeLogger();
+            var service = new TaskService(repository, logger);
+            service.AddTask("First", DateTime.Today, "Sam", Priority.High);
+            service.AddTask("Second", DateTime.Today, "Sam", Priority.High);
+
+            // Act
+            var result = service.SortByPriority();
+
+            // Assert
+            Assert.Equal("First", result[0].Title);
+        }
     }
 }
