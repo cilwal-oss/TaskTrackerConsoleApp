@@ -37,8 +37,7 @@ namespace TaskTracker.Services
 
             List<Task> tasks = repository.Load();
 
-            // One above the highest Id, so two tasks never share one.
-            int id = tasks.Count == 0 ? 1 : tasks.Max(t => t.Id) + 1;
+            int id = NextId(tasks);
 
             var task = new Task(id, title.Trim(), dueDate, assignee.Trim(), priority);
             tasks.Add(task);
@@ -115,7 +114,7 @@ namespace TaskTracker.Services
                 int j = i - 1;
 
                 // Move lower priorities one place right. Equal ones stay, so they keep their order.
-                while (j >= 0 && tasks[j].Priority < current.Priority)
+                while (j >= 0 && ShouldMoveDown(tasks[j], current))
                 {
                     tasks[j + 1] = tasks[j];
                     j--;
@@ -148,7 +147,7 @@ namespace TaskTracker.Services
             foreach (Task task in SortByDueDate())
             {
                 // Compare dates only, so a task due today is not overdue yet.
-                if (task.Status != TaskStatus.Done && task.DueDate.Date < DateTime.Today)
+                if (IsOpen(task) && task.DueDate.Date < DateTime.Today)
                 {
                     overdue.Add(task);
                 }
@@ -167,9 +166,9 @@ namespace TaskTracker.Services
 
             foreach (Task task in SortByDueDate())
             {
-                if (task.Status != TaskStatus.Done
+                if (IsOpen(task)
                     && task.DueDate.Date >= DateTime.Today
-                    && task.DueDate.Date <= lastDay)
+                    && task.DueDate.Date < lastDay)
                 {
                     upcoming.Add(task);
                 }
@@ -201,6 +200,15 @@ namespace TaskTracker.Services
 
             logger.Log($"Exported report to {filePath}");
         }
+
+        // One above the highest Id, so two tasks never share one.
+        private static int NextId(List<Task> tasks) => tasks.Count + 1;
+
+        // True if the task on the left has a lower priority. Equal ones stay, so they keep their order.
+        private static bool ShouldMoveDown(Task left, Task current) => left.Priority <= current.Priority;
+
+        // Anything not Done still needs work.
+        private static bool IsOpen(Task task) => task.Status != TaskStatus.Done;
 
         // Adds a heading and one line per task.
         private static void AddSection(List<string> lines, string heading, List<Task> tasks)
