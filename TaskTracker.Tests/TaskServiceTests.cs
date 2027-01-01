@@ -37,5 +37,23 @@ namespace TaskTracker.Tests
             Assert.True(updated);
             Assert.Equal(TaskStatus.Done, repository.Load()[0].Status);
         }
+
+        [Fact]
+        public void Search_FindsOnlyMatchingTasks()
+        {
+            // Arrange
+            var repository = new FakeTaskRepository();
+            var logger = new FakeLogger();
+            var service = new TaskService(repository, logger);
+            service.AddTask("Write report", DateTime.Today, "Sam", Priority.Low);
+            service.AddTask("Book a room", DateTime.Today, "Alex", Priority.High);
+
+            // Act (different case on purpose: search ignores it)
+            var matches = service.Search("REPORT");
+
+            // Assert
+            var match = Assert.Single(matches);
+            Assert.Equal("Write report", match.Title);
+        }
     }
 }
