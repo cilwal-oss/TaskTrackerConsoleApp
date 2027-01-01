@@ -1,0 +1,13 @@
+name: tests
+
+# Pushes to master only. No pull_request trigger: the repo is public and this runs on a personal PC.
+on:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet test TaskTracker.slnx
