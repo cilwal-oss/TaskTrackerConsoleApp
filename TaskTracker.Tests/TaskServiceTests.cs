@@ -72,5 +72,23 @@ namespace TaskTracker.Tests
             // Assert
             Assert.Equal("First", result[0].Title);
         }
+
+        [Fact]
+        public void GetOverdue_ReturnsOnlyPastDueTasks()
+        {
+            // Arrange
+            var repository = new FakeTaskRepository();
+            var logger = new FakeLogger();
+            var service = new TaskService(repository, logger);
+            service.AddTask("Late", DateTime.Today.AddDays(-1), "Sam", Priority.Low);
+            service.AddTask("Due today", DateTime.Today, "Sam", Priority.Low);
+
+            // Act
+            var overdue = service.GetOverdue();
+
+            // Assert
+            var task = Assert.Single(overdue);
+            Assert.Equal("Late", task.Title);
+        }
     }
 }
